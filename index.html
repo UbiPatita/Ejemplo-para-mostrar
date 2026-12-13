@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbiPatitas · Guía por Páginas de Cómo Funciona</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            porcelana: '#E3F6F5',
+            menta: '#A7E0DB',
+            turquesa: '#5FB0C9',
+            zafiro: '#3E6D9C',
+            marino: '#2A2F63',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.015); opacity: 0.94; }
+    }
+    .pulse-alert {
+      animation: pulseSoft 1.8s infinite ease-in-out;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-porcelana text-marino font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-menta selection:text-marino">
+
+  <!-- Barra superior de navegación del libro -->
+  <header class="sticky top-0 z-40 bg-marino text-white border-b border-zafiro/40 shadow-md w-full">
+    <div class="w-full max-w-3xl mx-auto px-2.5 sm:px-5 py-2.5 sm:py-3 space-y-2 sm:space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-turquesa text-marino font-black flex items-center justify-center text-base sm:text-lg shrink-0">
+            📖
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-black text-xs sm:text-base tracking-tight truncate">UbiPatitas · Cómo Funciona</span>
+              <span class="text-[10px] font-black uppercase bg-porcelana text-marino px-2 py-0.5 rounded-full shrink-0">Libro</span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-menta truncate">Recorrido visual paso a paso de la ficha QR, administración y alerta</p>
+          </div>
+        </div>
+        <span id="header-page-pill" class="font-mono text-[11px] sm:text-xs font-black bg-white/10 border border-menta/30 text-porcelana px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl shrink-0">
+          Pág. 1 / 4
+        </span>
+      </div>
+
+      <!-- Selector de las 4 páginas del libro -->
+      <nav aria-label="Páginas del libro UbiPatitas" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 w-full">
+        <button id="tab-page-1" type="button" onclick="goToBookPage(1)"
+          class="book-tab-btn bg-turquesa text-marino border border-menta font-black text-[11px] sm:text-xs py-2.5 px-2.5 rounded-2xl shadow-xs transition cursor-pointer text-center leading-tight min-h-[42px] break-words">
+          1 · Info mascota
+        </button>
+        <button id="tab-page-2" type="button" onclick="goToBookPage(2)"
+          class="book-tab-btn bg-white/10 hover:bg-white/20 text-porcelana border border-menta/20 font-extrabold text-[11px] sm:text-xs py-2.5 px-2.5 rounded-2xl transition cursor-pointer text-center leading-tight min-h-[42px] break-words">
+          2 · Administrar
+        </button>
+        <button id="tab-page-3" type="button" onclick="goToBookPage(3)"
+          class="book-tab-btn bg-white/10 hover:bg-white/20 text-porcelana border border-menta/20 font-extrabold text-[11px] sm:text-xs py-2.5 px-2.5 rounded-2xl transition cursor-pointer text-center leading-tight min-h-[42px] break-words">
+          3 · Modo perdido
+        </button>
+        <button id="tab-page-4" type="button" onclick="goToBookPage(4)"
+          class="book-tab-btn bg-white/10 hover:bg-white/20 text-porcelana border border-menta/20 font-extrabold text-[11px] sm:text-xs py-2.5 px-2.5 rounded-2xl transition cursor-pointer text-center leading-tight min-h-[42px] break-words">
+          4 · Servicios
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast informativo sin alert() -->
+  <div id="book-toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] bg-marino text-white text-xs font-bold px-4 py-3.5 rounded-2xl shadow-2xl border border-turquesa/50 flex items-center justify-between gap-3">
+    <span id="book-toast-msg" class="break-words"></span>
+    <button type="button" onclick="hideBookToast()" class="text-menta hover:text-white font-black p-1.5 cursor-pointer shrink-0">✕</button>
+  </div>
+
+  <!-- Contenido principal tipo libro -->
+  <main id="book-main" class="flex-1 w-full max-w-3xl mx-auto px-2.5 sm:px-5 py-4 sm:py-5 space-y-4 sm:space-y-5 min-w-0">
+
+    <!-- ===================================================================== -->
+    <!-- PÁGINA 1: INFORMACIÓN DE LA MASCOTA (EN CASA + PRIVACIDAD + BOTÓN)   -->
+    <!-- ===================================================================== -->
+    <section id="book-page-1" class="space-y-3.5 sm:space-y-4 w-full min-w-0">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-wider text-zafiro">Página 1 de 4 · Estado normal</span>
+          <h1 class="text-base sm:text-xl font-black text-marino break-words">Información de la mascota (En casa)</h1>
+        </div>
+        <span class="font-mono text-xs font-black bg-porcelana text-marino border border-menta px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0">
+          PET-0024 · En casa
+        </span>
+      </div>
+
+      <!-- Simulación real de la ficha cuando la mascota está en casa -->
+      <article class="bg-white rounded-3xl p-4 sm:p-6 border border-menta shadow-sm space-y-4 w-full min-w-0">
+        <!-- Estado en casa -->
+        <div class="bg-porcelana/70 border border-menta rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black text-zafiro">🏡 Collar activo · En casa</span>
+          <span class="text-[11px] font-bold text-marino bg-white px-2.5 py-0.5 rounded-full border border-menta">Perfil verificado</span>
+        </div>
+
+        <!-- Cabecera con foto, nombre, código y zona -->
+        <div class="bg-gradient-to-br from-porcelana via-white to-porcelana/50 rounded-3xl p-4 sm:p-5 border border-menta/80 text-center space-y-3">
+          <div class="relative inline-block">
+            <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80"
+              onerror="this.src='https://placehold.co/240x240/E3F6F5/2A2F63?text=Toby'"
+              alt="Foto de Toby"
+              class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white shadow-md mx-auto bg-porcelana max-w-full" />
+            <span class="font-mono text-xs font-black bg-marino text-porcelana px-3 py-1 rounded-full shadow inline-block -mt-3 relative z-10">
+              PET-0024
+            </span>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-3xl font-black text-marino break-words">Toby</h2>
+            <p class="text-xs sm:text-sm font-semibold text-zafiro mt-0.5 break-words">📍 Sopocachi, La Paz · Bolivia</p>
+          </div>
+        </div>
+
+        <!-- Rasgos de identificación -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+          <p class="text-xs font-black uppercase tracking-wider text-zafiro">🐶 Rasgos de identificación</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="bg-white border border-menta/70 rounded-xl p-2.5 min-w-0">
+              <span class="block text-[10px] font-bold uppercase text-zafiro">Raza</span>
+              <span class="font-bold text-marino break-words">Mestizo / Cocker</span>
+            </div>
+            <div class="bg-white border border-menta/70 rounded-xl p-2.5 min-w-0">
+              <span class="block text-[10px] font-bold uppercase text-zafiro">Color</span>
+              <span class="font-bold text-marino break-words">Dorado con pecho claro</span>
+            </div>
+            <div class="bg-white border border-menta/70 rounded-xl p-2.5 min-w-0">
+              <span class="block text-[10px] font-bold uppercase text-zafiro">Tamaño</span>
+              <span class="font-bold text-marino break-words">Mediano</span>
+            </div>
+            <div class="bg-white border border-menta/70 rounded-xl p-2.5 min-w-0">
+              <span class="block text-[10px] font-bold uppercase text-zafiro">Señas</span>
+              <span class="font-bold text-marino break-words">Mancha clara en oreja izquierda</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Microchip, comportamiento, vacunas y salud -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 space-y-1 min-w-0">
+            <p class="text-xs font-black text-blue-950">🔎 Microchip y vacunas</p>
+            <p class="text-xs text-slate-700 font-mono font-bold break-all">Chip: 900215000123456</p>
+            <p class="text-[11px] text-slate-600">💉 Carnet de vacunación visible si el dueño registra dosis.</p>
+          </div>
+          <div class="bg-porcelana/80 border border-turquesa/50 rounded-2xl p-3.5 space-y-1 min-w-0">
+            <p class="text-xs font-black text-marino">🩺 Salud y comportamiento</p>
+            <p class="text-xs text-slate-700 break-words">Alérgico al pollo · Amigable · Con otros perros.</p>
+          </div>
+        </div>
+
+        <!-- Privacidad activa cuando la mascota está en casa -->
+        <div class="bg-porcelana border-2 border-turquesa/60 rounded-2xl p-3.5 sm:p-4 text-center space-y-1">
+          <p class="text-xs sm:text-sm font-black text-marino">🔒 Privacidad activa · Mascota en casa</p>
+          <p class="text-xs text-zafiro leading-relaxed">
+            Mientras está en casa, los teléfonos y WhatsApp del dueño permanecen ocultos por privacidad; solo se muestran al activar <strong>Perdido</strong>.
+          </p>
+        </div>
+
+        <!-- Botón Administrar información -->
+        <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="goToBookPage(2)"
+            class="w-full sm:flex-1 bg-marino hover:bg-zafiro text-white font-black text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-sm transition cursor-pointer min-h-[46px]">
+            🔑 Soy el dueño · Administrar información →
+          </button>
+          <button type="button" onclick="goToBookPage(3)"
+            class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-sm transition cursor-pointer min-h-[46px]">
+            🚨 Ver Modo Perdido →
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PÁGINA 2: ADMINISTRAR INFORMACIÓN (CADA OPCIÓN EN 5 - 10 PALABRAS)     -->
+    <!-- ===================================================================== -->
+    <section id="book-page-2" class="hidden space-y-3.5 sm:space-y-4 w-full min-w-0">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-wider text-zafiro">Página 2 de 4 · Panel del dueño</span>
+          <h1 class="text-base sm:text-xl font-black text-marino break-words">Administrar información</h1>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Se desbloquea con el <strong>PIN de 6 dígitos</strong> de tu placa para gestionar cada opción:
+          </p>
+        </div>
+        <span class="font-mono text-xs font-black bg-porcelana text-marino border border-menta px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0">
+          PIN · 6 dígitos
+        </span>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm space-y-3">
+        <!-- 1 · Estado de la placa -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-zafiro">1 · Estado de la placa</span>
+            <h2 class="text-sm font-black text-marino">🏡 En casa / 🚨 ¡Marcar Perdido!</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Cambia el estado y dispara alertas inmediatas.
+          </p>
+        </div>
+
+        <!-- 2 · Modo vacaciones -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-amber-900">2 · Modo vacaciones</span>
+            <h2 class="text-sm font-black text-marino">🏖️ Configurar cuidador temporal</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Asigna WhatsApp temporal mientras viajas o estás ausente.
+          </p>
+        </div>
+
+        <!-- 3 · Editar información -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-zafiro">3 · Editar información</span>
+            <h2 class="text-sm font-black text-marino">✏️ Editar información, rasgos o fotos</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Actualiza datos, chip, vacunas, galería y teléfonos.
+          </p>
+        </div>
+
+        <!-- 4 · Color de la ficha y banner -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-zafiro">4 · Color de la ficha</span>
+            <h2 class="text-sm font-black text-marino">🎨 Tema visual y banner</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Elige color de ficha y banner de fondo.
+          </p>
+        </div>
+
+        <!-- 5 · Últimas informaciones -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-zafiro">5 · Últimas informaciones</span>
+            <h2 class="text-sm font-black text-marino">📋 Historial de escaneos</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Revisa fecha, hora y mapas de avistamientos registrados.
+          </p>
+        </div>
+
+        <!-- 6 · Difusión y cartel -->
+        <div class="bg-porcelana/60 border border-menta rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-black uppercase text-zafiro">6 · Difusión y cartel</span>
+            <h2 class="text-sm font-black text-marino">📣 Copiar aviso y cartel PNG</h2>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 sm:text-right">
+            Copia texto para redes y descarga cartel PNG.
+          </p>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <button type="button" onclick="goToBookPage(1)"
+            class="bg-porcelana hover:bg-menta text-marino border border-turquesa font-extrabold text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            ← Página 1: En casa
+          </button>
+          <button type="button" onclick="goToBookPage(3)"
+            class="bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            Página 3: Modo perdido →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PÁGINA 3: MODO PERDIDO (TODO EL FLUJO AL MARCAR PERDIDO)             -->
+    <!-- ===================================================================== -->
+    <section id="book-page-3" class="hidden space-y-3.5 sm:space-y-4 w-full min-w-0">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-rose-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-wider text-rose-600">Página 3 de 4 · Alerta activa</span>
+          <h1 class="text-base sm:text-xl font-black text-marino break-words">Modo Perdido · Qué pasa al marcar perdido</h1>
+        </div>
+        <span class="text-xs font-black bg-rose-100 text-rose-800 border border-rose-300 px-3 py-1.5 rounded-full pulse-alert self-start sm:self-auto shrink-0">
+          🚨 ALERTA ACTIVA
+        </span>
+      </div>
+
+      <!-- 1. Publicación instantánea en TikTok y Facebook -->
+      <article class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-rose-600 text-white font-black text-xs flex items-center justify-center shrink-0">1</span>
+          <h2 class="text-sm sm:text-base font-black text-marino">
+            Publicación instantánea en TikTok y Facebook
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Al tocar <strong>¡Marcar Perdido!</strong>, el sistema dispara de inmediato el aviso con la foto, nombre, zona, características, teléfono y enlace de la ficha para que se suban <strong>instantáneamente publicaciones de la mascota perdida en TikTok y Facebook</strong> y la comunidad comience a buscarla desde el primer minuto.
+        </p>
+      </article>
+
+      <!-- 2. Alarma activada + Bot de WhatsApp con ubicación confirmada -->
+      <article class="bg-rose-50/90 rounded-3xl p-4 sm:p-5 border-2 border-rose-300 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-rose-700 pulse-alert">
+            🚨 2 · Alarma activada · Alerta de mascota perdida
+          </span>
+          <span class="text-[11px] font-bold text-rose-800">En tiempo real</span>
+        </div>
+        <p class="text-xs text-rose-950 font-semibold leading-relaxed">
+          Se activa la alarma en la ficha pública con fecha y hora del reporte. Quien encuentre a la mascota puede mandar su ubicación:
+        </p>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-rose-200 space-y-1.5">
+          <p class="text-xs font-black text-marino">🤖 Bot de WhatsApp · Ubicación confirmada</p>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            <strong>Importante:</strong> si el <strong>bot de WhatsApp te manda la ubicación</strong>, significa que <strong>está confirmado que está con el perro</strong> (validado con el código <span class="font-mono font-bold text-zafiro">COD-XXXX</span> de la placa y ubicación GPS).
+          </p>
+        </div>
+      </article>
+
+      <!-- 3. Información normal de la mascota en Modo Perdido -->
+      <article class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-marino text-porcelana font-black text-xs flex items-center justify-center shrink-0">3</span>
+          <h2 class="text-sm sm:text-base font-black text-marino">
+            Información normal de la mascota
+          </h2>
+        </div>
+        <div class="flex items-center gap-3 bg-porcelana/60 border border-menta rounded-2xl p-3 sm:p-3.5 min-w-0">
+          <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80"
+            onerror="this.src='https://placehold.co/160x160/E3F6F5/2A2F63?text=Toby'"
+            alt="Toby en modo perdido"
+            class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white shrink-0 max-w-full" />
+          <div class="text-xs space-y-0.5 min-w-0 flex-1">
+            <p class="font-black text-sm text-marino truncate">Toby · <span class="font-mono text-zafiro">PET-0024</span></p>
+            <p class="text-slate-700 font-semibold break-words">📍 Sopocachi, La Paz · Mestizo / Cocker · Dorado</p>
+            <p class="text-slate-600 break-words">🩺 Alérgico al pollo · 🐾 Amigable, con otros perros</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Parte de contacto + ubicación no confirmada + número del supuesto -->
+      <article class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-zafiro text-white font-black text-xs flex items-center justify-center shrink-0">4</span>
+          <h2 class="text-sm sm:text-base font-black text-marino">
+            Parte de contacto (WhatsApp, Llamar y Ubicación)
+          </h2>
+        </div>
+
+        <p class="text-xs text-slate-700 leading-relaxed">
+          Al estar en <strong>Modo Perdido</strong> se habilitan los botones para <strong>Escribir por WhatsApp</strong>, <strong>Llamar ahora</strong> y <strong>Enviar ubicación GPS</strong> (usando el contacto principal o el cuidador si está activo el modo vacaciones).
+        </p>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-1">
+          <p class="text-xs font-black text-amber-950">⚠️ Ubicación por contacto directo · No confirmada</p>
+          <p class="text-xs text-slate-800 leading-relaxed">
+            Ten muy en cuenta que la <strong>ubicación que mandan por aquí no es confirmada</strong>, pero <strong>te muestra el número del supuesto que está con tu mascota</strong> para que puedas verificar y coordinar con precaución.
+          </p>
+        </div>
+      </article>
+
+      <!-- 5. Botón «¿Nos ayudas a difundir?» (detallado) -->
+      <article class="bg-gradient-to-br from-sky-50 via-white to-blue-50 rounded-3xl p-4 sm:p-5 border-2 border-sky-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🐾</span>
+            <div class="min-w-0">
+              <span class="text-[10px] font-black uppercase tracking-wider text-zafiro">5 · Botón estrella de difusión</span>
+              <h2 class="text-sm sm:text-base font-black text-marino break-words">¿Nos ayudas a difundir?</h2>
+            </div>
+          </div>
+          <span class="text-[10px] font-black bg-sky-100 text-sky-900 px-2.5 py-1 rounded-full border border-sky-200 shrink-0">
+            Clave para reencuentros
+          </span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          Este bloque está diseñado para que cualquier persona que abra la ficha pueda sumar su apoyo de forma rápida y clara:
+        </p>
+
+        <ul class="space-y-2 text-xs text-slate-800 bg-white/90 border border-sky-100 rounded-2xl p-3.5">
+          <li class="flex items-start gap-2">
+            <span class="font-black text-zafiro shrink-0">•</span>
+            <span><strong>Acceso directo a la publicación en Facebook:</strong> cuando queda registrada la publicación de la mascota perdida, muestra el enlace directo (<em>«f · Ver publicación en Facebook»</em>) para compartirla o comentar dónde fue vista.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="font-black text-zafiro shrink-0">•</span>
+            <span><strong>Ficha lista para reenviar:</strong> mantiene todos los datos clave de la mascota a un toque de distancia para que vecinos, grupos y protectoras difundan sin perder detalles.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="font-black text-zafiro shrink-0">•</span>
+            <span><strong>Multiplica el alcance local:</strong> convierte cada escaneo o visita en un canal de ayuda para que el aviso llegue a más personas en la zona.</span>
+          </li>
+        </ul>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <button type="button" onclick="goToBookPage(2)"
+            class="bg-porcelana hover:bg-menta text-marino border border-turquesa font-extrabold text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            ← Página 2: Administrar
+          </button>
+          <button type="button" onclick="goToBookPage(4)"
+            class="bg-marino hover:bg-zafiro text-white font-black text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            Página 4: Servicios →
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PÁGINA 4: SERVICIOS (5 RUBROS + EJEMPLOS DE ANUNCIOS TIPO FICHA)    -->
+    <!-- ===================================================================== -->
+    <section id="book-page-4" class="hidden space-y-3.5 sm:space-y-4 w-full min-w-0">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase tracking-wider text-zafiro">Página 4 de 4 · Directorio y anuncios</span>
+          <h1 class="text-base sm:text-xl font-black text-marino break-words">Encuentra los servicios que necesites</h1>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Cada espacio muestra su foto principal, galería, checklist de servicios marcados, zona y botones de <strong>WhatsApp</strong> y <strong>Ver ubicación</strong>.
+          </p>
+        </div>
+        <span class="font-mono text-xs font-black bg-porcelana text-marino border border-menta px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0">
+          5 Rubros
+        </span>
+      </div>
+
+      <!-- Selector rápido entre los 5 servicios -->
+      <div class="bg-white rounded-3xl p-3 sm:p-3.5 border border-menta shadow-sm flex flex-wrap gap-1.5">
+        <button id="srv-btn-clinica" type="button" onclick="selectServiceExample('clinica')"
+          class="srv-filter-btn bg-marino text-white font-black text-[11px] sm:text-xs px-3 py-2 rounded-xl transition cursor-pointer min-h-[38px]">
+          🏥 Clínica veterinaria
+        </button>
+        <button id="srv-btn-peluqueria" type="button" onclick="selectServiceExample('peluqueria')"
+          class="srv-filter-btn bg-porcelana hover:bg-menta text-marino font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition cursor-pointer min-h-[38px]">
+          ✂️ Peluquería veterinaria
+        </button>
+        <button id="srv-btn-petshop" type="button" onclick="selectServiceExample('petshop')"
+          class="srv-filter-btn bg-porcelana hover:bg-menta text-marino font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition cursor-pointer min-h-[38px]">
+          🛒 Petshops
+        </button>
+        <button id="srv-btn-hotel" type="button" onclick="selectServiceExample('hotel')"
+          class="srv-filter-btn bg-porcelana hover:bg-menta text-marino font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition cursor-pointer min-h-[38px]">
+          🏡 Hoteles y guarderías
+        </button>
+        <button id="srv-btn-adiestramiento" type="button" onclick="selectServiceExample('adiestramiento')"
+          class="srv-filter-btn bg-porcelana hover:bg-menta text-marino font-extrabold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition cursor-pointer min-h-[38px]">
+          🎓 Adiestramiento
+        </button>
+      </div>
+
+      <!-- Ejemplo destacado interactivo estilo ficha de anuncio -->
+      <article id="service-featured-card" class="bg-white rounded-3xl border border-menta shadow-sm overflow-hidden w-full min-w-0">
+        <div class="relative h-44 sm:h-56 bg-porcelana w-full">
+          <img id="srv-hero-img"
+            src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=80"
+            onerror="this.src='https://placehold.co/800x400/E3F6F5/2A2F63?text=UbiPatitas+Servicio'"
+            alt="Foto principal del servicio"
+            class="w-full h-full object-cover max-w-full" />
+          <span id="srv-category-badge"
+            class="absolute bottom-2.5 left-3 sm:left-4 bg-marino/90 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full max-w-[90%] truncate">
+            CLÍNICA VETERINARIA
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="min-w-0">
+            <h2 id="srv-title" class="text-lg sm:text-2xl font-black text-marino break-words">Clínica UbiPatitas</h2>
+            <p id="srv-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5 break-words">
+              Ejemplo de ficha de clínica veterinaria con servicios médicos marcados.
+            </p>
+          </div>
+
+          <!-- Galería de 3 miniaturas como en la ficha de ejemplo -->
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
+            <img id="srv-thumb-1"
+              src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=400&q=80"
+              onerror="this.src='https://placehold.co/240x160/E3F6F5/2A2F63?text=Espacio+1'"
+              alt="Vista 1 del servicio"
+              class="w-full h-16 sm:h-24 object-cover rounded-2xl border border-menta max-w-full" />
+            <img id="srv-thumb-2"
+              src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=400&q=80"
+              onerror="this.src='https://placehold.co/240x160/E3F6F5/2A2F63?text=Espacio+2'"
+              alt="Vista 2 del servicio"
+              class="w-full h-16 sm:h-24 object-cover rounded-2xl border border-menta max-w-full" />
+            <img id="srv-thumb-3"
+              src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=400&q=80"
+              onerror="this.src='https://placehold.co/240x160/E3F6F5/2A2F63?text=Espacio+3'"
+              alt="Vista 3 del servicio"
+              class="w-full h-16 sm:h-24 object-cover rounded-2xl border border-menta max-w-full" />
+          </div>
+
+          <!-- Checklist de servicios disponibles (2 columnas) -->
+          <div class="bg-porcelana/45 border border-menta rounded-2xl p-3.5 sm:p-4">
+            <p class="text-xs font-black text-marino mb-2.5">✓ Servicios disponibles</p>
+            <ul id="srv-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-800"></ul>
+          </div>
+
+          <!-- Zona + Botones WhatsApp y Ver ubicación -->
+          <div class="space-y-3 pt-1">
+            <p id="srv-zone" class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
+              <span>📍</span>
+              <span>Sopocachi</span>
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="simulateServiceAction('whatsapp')"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-xs transition cursor-pointer min-h-[44px]">
+                💬 WhatsApp
+              </button>
+              <button type="button" onclick="simulateServiceAction('mapa')"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-xs transition cursor-pointer min-h-[44px]">
+                🗺️ Ver ubicación
+              </button>
+            </div>
+
+            <p id="srv-footer-meta" class="text-[11px] text-slate-500 pt-1">
+              Estado: Publicada · Vence: 12/12/2027
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Resumen compacto de los 5 rubros -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-menta shadow-sm space-y-3">
+        <h2 class="text-sm font-black text-marino">Los 5 rubros de servicios en UbiPatitas</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <button type="button" onclick="selectServiceExample('clinica')"
+            class="text-left bg-porcelana/50 hover:bg-porcelana border border-menta rounded-2xl p-3 transition cursor-pointer min-h-[56px]">
+            <p class="font-black text-marino">1. Clínica veterinaria</p>
+            <p class="text-slate-600 mt-0.5">Consulta general, ecografía, laboratorio, vacunación, cirugía, rayos X y más.</p>
+          </button>
+          <button type="button" onclick="selectServiceExample('peluqueria')"
+            class="text-left bg-porcelana/50 hover:bg-porcelana border border-menta rounded-2xl p-3 transition cursor-pointer min-h-[56px]">
+            <p class="font-black text-marino">2. Peluquería veterinaria</p>
+            <p class="text-slate-600 mt-0.5">Baño y secado, corte de pelo, deslanado, uñas, oídos, cepillado y baño medicado.</p>
+          </button>
+          <button type="button" onclick="selectServiceExample('petshop')"
+            class="text-left bg-porcelana/50 hover:bg-porcelana border border-menta rounded-2xl p-3 transition cursor-pointer min-h-[56px]">
+            <p class="font-black text-marino">3. Petshops</p>
+            <p class="text-slate-600 mt-0.5">Alimento perros/gatos, snacks, correas/arneses, ropa, camas, juguetes y arena.</p>
+          </button>
+          <button type="button" onclick="selectServiceExample('hotel')"
+            class="text-left bg-porcelana/50 hover:bg-porcelana border border-menta rounded-2xl p-3 transition cursor-pointer min-h-[56px]">
+            <p class="font-black text-marino">4. Hoteles y guarderías</p>
+            <p class="text-slate-600 mt-0.5">Hospedaje, guardería por día, paseos, juego, cachorros, gatos y reportes a familias.</p>
+          </button>
+          <button type="button" onclick="selectServiceExample('adiestramiento')"
+            class="sm:col-span-2 text-left bg-porcelana/50 hover:bg-porcelana border border-menta rounded-2xl p-3 transition cursor-pointer min-h-[56px]">
+            <p class="font-black text-marino">5. Adiestramiento</p>
+            <p class="text-slate-600 mt-0.5">Obediencia básica, paseo con correa, socialización, cachorros, hábitos, avanzado y clases.</p>
+          </button>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <button type="button" onclick="goToBookPage(3)"
+            class="bg-porcelana hover:bg-menta text-marino border border-turquesa font-extrabold text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            ← Página 3: Modo perdido
+          </button>
+          <button type="button" onclick="goToBookPage(1)"
+            class="bg-marino hover:bg-zafiro text-white font-black text-xs px-4 py-3 rounded-2xl transition cursor-pointer min-h-[44px]">
+            Volver a Página 1 ↺
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles inferiores de página anterior / página siguiente tipo libro -->
+    <div class="bg-white rounded-3xl p-3 sm:p-3.5 border border-menta shadow-xs flex items-center justify-between gap-2">
+      <button id="btn-prev-page" type="button" onclick="stepBookPage(-1)"
+        class="bg-porcelana hover:bg-menta text-marino border border-turquesa/60 font-extrabold text-xs px-3.5 sm:px-4 py-2.5 rounded-2xl transition cursor-pointer disabled:opacity-40 min-h-[42px] shrink-0">
+        ← Anterior
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="goToBookPage(1)" aria-label="Ir a página 1"
+          class="dot-p1 w-3 h-3 rounded-full bg-marino transition cursor-pointer"></button>
+        <button type="button" onclick="goToBookPage(2)" aria-label="Ir a página 2"
+          class="dot-p2 w-3 h-3 rounded-full bg-menta transition cursor-pointer"></button>
+        <button type="button" onclick="goToBookPage(3)" aria-label="Ir a página 3"
+          class="dot-p3 w-3 h-3 rounded-full bg-menta transition cursor-pointer"></button>
+        <button type="button" onclick="goToBookPage(4)" aria-label="Ir a página 4"
+          class="dot-p4 w-3 h-3 rounded-full bg-menta transition cursor-pointer"></button>
+      </div>
+
+      <button id="btn-next-page" type="button" onclick="stepBookPage(1)"
+        class="bg-marino hover:bg-zafiro text-white font-extrabold text-xs px-3.5 sm:px-4 py-2.5 rounded-2xl transition cursor-pointer disabled:opacity-40 min-h-[42px] shrink-0">
+        Siguiente →
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    let currentBookPage = 1;
+    let currentServiceKey = 'clinica';
+    let bookToastTimer = null;
+
+    const SERVICE_EXAMPLES = {
+      clinica: {
+        badge: 'CLÍNICA VETERINARIA',
+        title: 'Clínica UbiPatitas',
+        subtitle: 'Ejemplo de ficha de clínica veterinaria con servicios médicos marcados.',
+        zone: 'Sopocachi',
+        meta: 'Estado: Publicada · Vence: 12/12/2027',
+        hero: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=80',
+        thumbs: [
+          'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=400&q=80',
+        ],
+        services: [
+          'Consulta general',
+          'Exámenes de sangre',
+          'Ecografía',
+          'Radiografía',
+          'Análisis de laboratorio',
+          'Desparasitación',
+          'Vacunación',
+          'Odontología veterinaria',
+          'Cirugía',
+          'Hospitalización',
+        ],
+      },
+      peluqueria: {
+        badge: 'PELUQUERÍA VETERINARIA',
+        title: 'Grooming & Estilo UbiPatitas',
+        subtitle: 'Ejemplo de ficha de peluquería veterinaria según los servicios marcados por el espacio.',
+        zone: 'Calacoto',
+        meta: 'Estado: Publicada · Vence: 12/12/2027',
+        hero: 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=900&q=80',
+        thumbs: [
+          'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1537151625747-768eb6df9821?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+        ],
+        services: [
+          'Baño y secado',
+          'Corte de pelo',
+          'Deslanado',
+          'Corte de uñas',
+          'Limpieza de oídos',
+          'Cepillado dental',
+          'Limpieza de lagrimales',
+          'Perfume e higiene',
+          'Desenredado de pelaje',
+          'Baño medicado',
+        ],
+      },
+      petshop: {
+        badge: 'PETSHOPS',
+        title: 'Tienda & Accesorios UbiPatitas',
+        subtitle: 'Ejemplo de ficha de petshop con los productos y artículos marcados como disponibles.',
+        zone: 'San Miguel',
+        meta: 'Estado: Publicada · Vence: 12/12/2027',
+        hero: 'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=900&q=80',
+        thumbs: [
+          'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80',
+        ],
+        services: [
+          'Alimento para perros',
+          'Alimento para gatos',
+          'Premios y snacks',
+          'Correas y arneses',
+          'Ropa para mascotas',
+          'Casas y transportadoras',
+          'Camas y mantas',
+          'Juguetes',
+          'Platos y bebederos',
+          'Arena sanitaria',
+        ],
+      },
+      hotel: {
+        badge: 'HOTELES Y GUARDERÍAS',
+        title: 'Guardería & Estadía UbiPatitas',
+        subtitle: 'Ejemplo de ficha de hotel o guardería con los cuidados marcados para cada estadía.',
+        zone: 'Achumani',
+        meta: 'Estado: Publicada · Vence: 12/12/2027',
+        hero: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+        thumbs: [
+          'https://images.unsplash.com/photo-1537151625747-768eb6df9821?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=400&q=80',
+        ],
+        services: [
+          'Hospedaje',
+          'Guardería por día',
+          'Paseos supervisados',
+          'Espacios de juego',
+          'Alimentación personalizada',
+          'Cuidado de cachorros',
+          'Cuidado de gatos',
+          'Actualizaciones a familias',
+        ],
+      },
+      adiestramiento: {
+        badge: 'ADIESTRAMIENTO',
+        title: 'Escuela Canina UbiPatitas',
+        subtitle: 'Ejemplo de ficha de adiestramiento con programas y sesiones marcadas.',
+        zone: 'Irpavi',
+        meta: 'Estado: Publicada · Vence: 12/12/2027',
+        hero: 'https://images.unsplash.com/photo-1537151625747-768eb6df9821?auto=format&fit=crop&w=900&q=80',
+        thumbs: [
+          'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=400&q=80',
+          'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=400&q=80',
+        ],
+        services: [
+          'Obediencia básica',
+          'Paseo con correa',
+          'Socialización',
+          'Educación para cachorros',
+          'Modificación de hábitos',
+          'Entrenamiento avanzado',
+          'Sesiones individuales',
+          'Clases grupales',
+        ],
+      },
+    };
+
+    function selectServiceExample(key) {
+      const data = SERVICE_EXAMPLES[key];
+      if (!data) return;
+      currentServiceKey = key;
+
+      Object.keys(SERVICE_EXAMPLES).forEach((k) => {
+        const btn = document.getElementById(`srv-btn-${k}`);
+        if (!btn) return;
+        btn.className = k === key
+          ? 'srv-filter-btn bg-marino text-white font-black text-xs px-3 py-2 rounded-xl transition cursor-pointer'
+          : 'srv-filter-btn bg-porcelana hover:bg-menta text-marino font-extrabold text-xs px-3 py-2 rounded-xl transition cursor-pointer';
+      });
+
+      const badgeEl = document.getElementById('srv-category-badge');
+      const titleEl = document.getElementById('srv-title');
+      const subEl = document.getElementById('srv-subtitle');
+      const zoneEl = document.getElementById('srv-zone');
+      const metaEl = document.getElementById('srv-footer-meta');
+      const heroEl = document.getElementById('srv-hero-img');
+      const t1 = document.getElementById('srv-thumb-1');
+      const t2 = document.getElementById('srv-thumb-2');
+      const t3 = document.getElementById('srv-thumb-3');
+      const listEl = document.getElementById('srv-checklist');
+
+      if (badgeEl) badgeEl.textContent = data.badge;
+      if (titleEl) titleEl.textContent = data.title;
+      if (subEl) subEl.textContent = data.subtitle;
+      if (zoneEl) zoneEl.innerHTML = `<span>📍</span><span>${data.zone}</span>`;
+      if (metaEl) metaEl.textContent = data.meta;
+      if (heroEl) heroEl.src = data.hero;
+      if (t1 && data.thumbs[0]) t1.src = data.thumbs[0];
+      if (t2 && data.thumbs[1]) t2.src = data.thumbs[1];
+      if (t3 && data.thumbs[2]) t3.src = data.thumbs[2];
+
+      if (listEl) {
+        listEl.innerHTML = data.services
+          .map((item) => `<li class="flex items-center gap-1.5"><span class="text-emerald-700 font-black">✓</span><span>${item}</span></li>`)
+          .join('');
+      }
+    }
+
+    function simulateServiceAction(type) {
+      const srv = SERVICE_EXAMPLES[currentServiceKey];
+      const name = srv ? srv.title : 'el servicio';
+      if (type === 'whatsapp') {
+        showBookToast(`💬 Abriendo contacto por WhatsApp con ${name}.`);
+      } else {
+        showBookToast(`🗺️ Mostrando ubicación en mapa para ${name} (${srv ? srv.zone : 'La Paz'}).`);
+      }
+    }
+
+    function showBookToast(msg) {
+      const box = document.getElementById('book-toast');
+      const txt = document.getElementById('book-toast-msg');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      if (bookToastTimer) clearTimeout(bookToastTimer);
+      bookToastTimer = setTimeout(hideBookToast, 3500);
+    }
+
+    function hideBookToast() {
+      document.getElementById('book-toast')?.classList.add('hidden');
+    }
+
+    function goToBookPage(pageNumber) {
+      const target = Math.min(4, Math.max(1, Number(pageNumber) || 1));
+      currentBookPage = target;
+
+      for (let p = 1; p <= 4; p++) {
+        const sec = document.getElementById(`book-page-${p}`);
+        const tab = document.getElementById(`tab-page-${p}`);
+        if (sec) sec.classList.toggle('hidden', p !== target);
+
+        if (tab) {
+          if (p === target) {
+            tab.className = 'book-tab-btn bg-turquesa text-marino border border-menta font-black text-[11px] sm:text-xs py-2.5 px-2 rounded-2xl shadow-xs transition cursor-pointer text-center leading-tight';
+          } else {
+            tab.className = 'book-tab-btn bg-white/10 hover:bg-white/20 text-porcelana border border-menta/20 font-extrabold text-[11px] sm:text-xs py-2.5 px-2 rounded-2xl transition cursor-pointer text-center leading-tight';
+          }
+        }
+
+        document.querySelectorAll(`.dot-p${p}`).forEach((dot) => {
+          dot.className = p === target
+            ? `dot-p${p} w-3.5 h-3.5 rounded-full bg-marino transition cursor-pointer`
+            : `dot-p${p} w-3 h-3 rounded-full bg-menta transition cursor-pointer`;
+        });
+      }
+
+      const pill = document.getElementById('header-page-pill');
+      if (pill) pill.textContent = `Pág. ${target} / 4`;
+
+      const prevBtn = document.getElementById('btn-prev-page');
+      const nextBtn = document.getElementById('btn-next-page');
+      if (prevBtn) prevBtn.disabled = target === 1;
+      if (nextBtn) nextBtn.disabled = target === 4;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stepBookPage(delta) {
+      goToBookPage(currentBookPage + delta);
+    }
+
+    function enableSwipeNavigation() {
+      const mainEl = document.getElementById('book-main');
+      if (!mainEl) return;
+      let startX = 0;
+      let startY = 0;
+
+      mainEl.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      mainEl.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepBookPage(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      selectServiceExample('clinica');
+      enableSwipeNavigation();
+      goToBookPage(1);
+    });
+  </script>
+</body>
+</html>
